@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "features": [
+    {
+      "id": "BH-01",
+      "behavior": "A created board, a rename and a WIP limit made in Jira's own board settings are changes with their actor and time, newest first; the overview lists the board; a change that touches columns compares them before and after",
+      "suite": "tests/hosted/board-history.features.spec.mjs",
+      "fixture": "Journaled administrator filter shared with the identity space and a journaled kanban board on it, located in the identity space",
+      "assertion": "Independent board reads give the new name and exactly one column with the new maximum; the history lists created, renamed and configured entries newest first, each with the administrator as actor and Jira's change time within the edit window; the rename reads \"Renamed from … to …\"; the WIP change names the column Jira reports, with its limits before and after; Compare columns shows Before and After",
+      "cleanup": "journal-verified",
+      "lowerLevelTests": [
+        "tests/recording.test.mjs",
+        "tests/board.test.mjs",
+        "tests/service.test.mjs"
+      ]
+    },
+    {
+      "id": "BH-02",
+      "behavior": "A change to a board filter's JQL, which fires no board event, is recorded on the board from Jira's filter event; the member opens the same history from the board's ••• menu",
+      "suite": "tests/hosted/board-history.features.spec.mjs",
+      "fixture": "Journaled administrator filter shared with the identity space and a journaled kanban board on it; the member's saved session",
+      "assertion": "The board's configuration keeps its filter; the history's newest entry is a query change from the old JQL to the new, by the administrator; the member's configuration read succeeds and the board menu's history is for that board with the same entries and no administrator view",
+      "cleanup": "journal-verified",
+      "lowerLevelTests": [
+        "tests/recording.test.mjs",
+        "tests/boundary.test.mjs",
+        "tests/client.test.mjs"
+      ]
+    },
+    {
+      "id": "BH-03",
+      "behavior": "A board on the administrator's private filter is left out of the member's and the restricted user's overview, and their direct history request for it is refused",
+      "suite": "tests/hosted/board-history.features.spec.mjs",
+      "fixture": "A journaled board on the administrator's private filter and a journaled board on a filter shared with the identity space; the member's and restricted user's saved sessions",
+      "assertion": "Each viewer's configuration read of the private board answers 404 and of the shared one 200; their overview lists the shared board, not the private one, nothing of its name, and no deleted boards; their history request rewritten to the private board's ID answers \"This board isn't available to you.\" and the page shows it without the board's name",
+      "cleanup": "journal-verified",
+      "lowerLevelTests": ["tests/service.test.mjs", "tests/boundary.test.mjs"]
+    },
+    {
+      "id": "BH-04",
+      "behavior": "A deleted board keeps its history and last configuration under Deleted boards for Jira administrators only",
+      "suite": "tests/hosted/board-history.features.spec.mjs",
+      "fixture": "Two journaled boards on filters shared with the identity space, one deleted by the journey through the journal",
+      "assertion": "An independent read confirms the delete; the administrator's history of the board is deleted, with the administrator and the delete time, an expiry after it, and the board's last name and type; it leaves Boards and is listed under Deleted boards; the member's and restricted user's overviews have no Deleted boards tab and nothing of the board, and their history request rewritten to its ID answers \"This board isn't available to you.\"",
+      "cleanup": "journal-verified",
+      "lowerLevelTests": ["tests/service.test.mjs", "tests/recording.test.mjs"]
+    },
+    {
+      "id": "BH-05",
+      "behavior": "A board the app has no record of, made while the development installation was uninstalled, gets a starting point from the install baseline after reinstalling, and is reached from its own board menu, not the overview",
+      "suite": "tests/hosted/board-history.features.spec.mjs",
+      "fixture": "The development installation removed from the primary site and installed again (always, also on failure); a journaled board on a filter shared with the identity space, made while the app was away",
+      "assertion": "An independent read finds the board; after the reinstall its history from the board menu is exactly one baseline entry marked as the starting point, with no counted changes, the board's name and type, and \"Starting point when the app was installed\" shown; the overview doesn't list it",
+      "cleanup": "journal-verified",
+      "lowerLevelTests": ["tests/boundary.test.mjs", "tests/recording.test.mjs"]
+    },
+    {
+      "id": "BH-07",
+      "behavior": "A change to the JQL of a filter that more boards use than one trigger records itself (22 boards) reaches every board through the app's queue",
+      "suite": "tests/hosted/board-history.features.spec.mjs",
+      "fixture": "A journaled administrator filter shared with the identity space and 22 journaled kanban boards on it, located in the identity space",
+      "assertion": "Every board is listed in the overview after its creation; after the filter's JQL is saved, every board's overview row moves to a newer change by the administrator, and the last board's history's newest entry is a query change from the old JQL to the new",
+      "cleanup": "journal-verified",
+      "lowerLevelTests": ["tests/delivery-order.test.mjs"]
+    },
+    {
+      "id": "BH-08",
+      "behavior": "A board located in a company-managed service space records its creation, a WIP limit, a query change and its delete (a measurement, run only with BH_SERVICE_SPACE set to a marked service space key)",
+      "suite": "tests/hosted/board-history.features.spec.mjs",
+      "fixture": "A journaled administrator filter and a journaled kanban board on it, located in the marked service space BH_SERVICE_SPACE names, on a site with Jira Software and Jira Service Management",
+      "assertion": "The board's history lists its creation by the administrator with the service space as its location, then a WIP limit change, a query change and its delete",
+      "cleanup": "journal-verified",
+      "lowerLevelTests": ["tests/boundary.test.mjs"]
+    },
+    {
+      "id": "BH-09",
+      "behavior": "A scrum board's sprint created, renamed, re-goaled, started, completed and deleted is listed on the history's Sprints tab, newest first, with its actor and only what each event changed; sprint events aren't board changes",
+      "suite": "tests/hosted/board-history.features.spec.mjs",
+      "fixture": "Journaled administrator filter shared with the identity space, a journaled scrum board on it and a journaled sprint of that board, changed and deleted by the administrator through Jira Software REST",
+      "assertion": "Jira's own answers give the sprint active and then closed, and an independent read confirms the delete; the history lists deleted, closed, started and two updates and created for that sprint, each by the administrator; the updates carry the name and goal before and after; the start carries the dates Jira set; the delete keeps the last name and goal; the board's change count stays 1; the Sprints tab shows each event in words and Board changes still shows the creation",
+      "cleanup": "journal-verified",
+      "lowerLevelTests": [
+        "tests/sprints.test.mjs",
+        "tests/client.test.mjs",
+        "tests/wiring.test.mjs"
+      ]
+    }
+  ],
+  "manualJourneys": [],
+  "scriptedJourneys": [
+    {
+      "id": "BH-06",
+      "method": "runner",
+      "unattended": true,
+      "script": "tests/hosted/verify-rovo.mjs",
+      "optIn": "BH_ROVO_TESTS",
+      "command": "BH_ROVO_TESTS=1 node tests/hosted/verify-rovo.mjs run (the full and release suites of forge-test.mjs)",
+      "fixture": "A journaled board on an administrator filter shared with the identity space whose query the run changes once; a journaled board on the administrator's private filter",
+      "assertion": "The Board History agent's answer for the shared board quotes its filter's new query; the member's answer for the private board, which Jira refuses to the member (404), reports it unavailable without its query label or name; independent reads show both boards unchanged",
+      "cleanup": "journal-verified; node tests/hosted/verify-rovo.mjs cleanup <run>",
+      "version": "Unattended in the full and release suites",
+      "lowerLevelTests": ["tests/rovo.test.mjs"]
+    }
+  ]
+}

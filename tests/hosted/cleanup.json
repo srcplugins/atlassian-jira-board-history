@@ -1,0 +1,5 @@
+{
+  "boards": {
+    "command": ["node", "tests/hosted/recover-boards.mjs", "cleanup"]
+  }
+}
