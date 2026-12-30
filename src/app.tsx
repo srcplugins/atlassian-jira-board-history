@@ -731,9 +731,14 @@ function Overview({
       )}
       <Stack space="space.050">
         <Label labelFor="board-search">Search boards</Label>
+        {/*
+          No `value`: UI Kit puts a field with one back to its last rendered text after each key,
+          until the next render crosses the bridge, so a key pressed meanwhile would lose letters.
+          `defaultValue` is only the text a new field starts with, as after Back.
+        */}
         <Textfield
           id="board-search"
-          value={view.search}
+          defaultValue={view.search}
           autoFocus={view.returned}
           onChange={(event) => onView({ search: event.target.value, page: 1, deletedPage: 1 })}
         />

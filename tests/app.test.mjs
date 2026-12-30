@@ -101,6 +101,116 @@ test('the overview waits for its boards, lists them, filters by name and opens o
   assert.deepEqual(ui.labels(), ['Beta board']);
 });
 
+/**
+ * The search field as Jira's page shows it, as measured there: a field given a `value` is put back
+ * to the last one the page received after each key, until the render that key caused arrives. Here
+ * that render always arrives one key late, as on a slow machine. A field without a `value` keeps
+ * what was typed; a new field (another key) starts with its `defaultValue`. `shown` is null while
+ * the overview, and its field, are away. A real browser proves the same in the hosted journey BH-10.
+ */
+function hostField(ui) {
+  const bridge = ui.bridge;
+  const rendered = () => {
+    const [field] = ui.all('Textfield');
+    return field ? { key: field.key, props: { ...field.props } } : { key: null, props: null };
+  };
+  const initial = ({ props }) => props && (props.value ?? props.defaultValue ?? '');
+  const onItsWay = [];
+  let received = rendered();
+  let shown = initial(received);
+  ui.bridge = (cmd, data) => {
+    const answered = bridge(cmd, data);
+    if (cmd === 'reconcile') onItsWay.push(rendered());
+    return answered;
+  };
+  const show = () => {
+    if (received.props && 'value' in received.props) shown = received.props.value;
+  };
+  const arrive = (count) => {
+    for (const next of onItsWay.splice(0, count)) {
+      if (next.key !== received.key) shown = initial(next);
+      received = next;
+      show();
+    }
+  };
+  const press = async (key) => {
+    const before = onItsWay.length;
+    shown = key === 'Backspace' ? shown.slice(0, -1) : shown + key;
+    ui.all('Textfield')[0].props.onChange({ target: { value: shown } });
+    show();
+    await new Promise((r) => setImmediate(r));
+    arrive(before);
+  };
+  const settle = async () => {
+    await tick();
+    arrive(onItsWay.length);
+  };
+  return {
+    shown: () => shown,
+    settle,
+    /** Presses each key before the page has drawn the one before, then lets the page catch up. */
+    async type(keys) {
+      for (const key of keys) await press(key);
+      await settle();
+    },
+  };
+}
+
+test('a name typed faster than the page renders is kept whole, lists its boards and is there after Back', async () => {
+  const names = ['Support queue', 'Support desk', ...Array.from({ length: 30 }, (_, i) => `T${i}`)];
+  const ui = await mount('app.tsx', {
+    productContext: globalPage(),
+    answer: (name, payload) =>
+      name === 'overview'
+        ? ok(
+            overview({
+              admin: true,
+              boards: names.map((label, i) => row(String(i + 5), label)),
+              deleted: [{ ...row('90', 'Support archive'), state: 'deleted' }],
+            }),
+          )
+        : ok(history({ board: { ...board(), id: payload.boardId, name: 'Support queue' } })),
+  });
+  const table = (label) => ui.all('DynamicTable').find((t) => t.props.label.startsWith(label));
+  const listed = () => ui.labels(table('Boards with'));
+  const field = hostField(ui);
+  assert.equal(field.shown(), '');
+  table('Boards with').props.onSetPage(2);
+  table('Deleted boards').props.onSetPage(2);
+  await field.settle();
+  assert.equal(table('Boards with').props.page, 2);
+  assert.equal(table('Deleted boards').props.page, 2);
+  await field.type('support');
+  assert.equal(field.shown(), 'support');
+  assert.deepEqual(listed(), ['Support queue', 'Support desk']);
+  assert.deepEqual(ui.labels(table('Deleted boards')), ['Support archive']);
+  // A search starts at the first page of both tables.
+  assert.equal(table('Boards with').props.page, 1);
+  assert.equal(table('Deleted boards').props.page, 1);
+  await field.type(' queue');
+  assert.equal(field.shown(), 'support queue');
+  assert.deepEqual(listed(), ['Support queue']);
+  assert.deepEqual(ui.labels(table('Deleted boards')), []);
+
+  // Back from a board: a new field, with the text and the focus.
+  await ui.press('Support queue');
+  await field.settle();
+  assert.equal(field.shown(), null);
+  await ui.press('Back to boards');
+  await field.settle();
+  assert.equal(field.shown(), 'support queue');
+  assert.equal(ui.all('Textfield')[0].props.autoFocus, true);
+  assert.deepEqual(listed(), ['Support queue']);
+  await field.type(Array(5).fill('Backspace'));
+  assert.equal(field.shown(), 'support ');
+  await field.type('desk');
+  assert.equal(field.shown(), 'support desk');
+  assert.deepEqual(listed(), ['Support desk']);
+  await field.type(Array(12).fill('Backspace'));
+  assert.equal(field.shown(), '');
+  assert.equal(listed().length, 32);
+});
+
 test('an overview with no boards says so; one the app ran out of time for says that instead', async () => {
   const none = await mount('app.tsx', {
     productContext: globalPage(),

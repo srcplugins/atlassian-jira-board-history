@@ -47,7 +47,7 @@ The app records changes in the background. For a newly created board on a privat
 
 ## Data
 
-Atlassian Forge stores board configurations, filter queries, sprint names, goals and dates, change times and the account IDs Jira supplies for actors. A board's sprint events are removed with its history. For boards in a trashed space, the 90-day cleanup period starts when Jira reports the space's permanent deletion, or at the latest when Jira's 60-day trash period ends; until their removal they stay under **Deleted boards** as in the trash, and come back if the space is restored. If Jira never reports a board's deletion, its stored history remains, unlisted. A query change over 90,000 characters isn't recorded. A query that takes more than 92 KB to store, which only one of non-Latin characters can, is kept to its first part and ends in "…".
+Atlassian Forge stores board configurations, filter queries, sprint names, goals and dates, change times and the account IDs Jira supplies for actors. It also keeps a list of those account IDs, each with when it was first stored and which boards' records may hold it, and lists of which boards use each filter and which are in each space, so the weekly report and Jira's events can find them. A board's sprint events are removed with its history. For boards in a trashed space, the 90-day cleanup period starts when Jira reports the space's permanent deletion, or at the latest when Jira's 60-day trash period ends; until their removal they stay under **Deleted boards** as in the trash, and come back if the space is restored. If Jira never reports a board's deletion, its stored history remains, unlisted. A query change over 90,000 characters isn't recorded. A query that takes more than 92 KB to store, which only one of non-Latin characters can, is kept to its first part and ends in "…".
 
 The app reports stored account IDs to Atlassian weekly and removes closed accounts' IDs from actor fields. Those changes show **Not reported by Jira**. IDs written into board-filter or kanban sub-filter JQL stay in the query. IDs no longer attached to a retained change are forgotten within three weeks.
 
@@ -59,4 +59,4 @@ For questions, bug reports, or feature requests, email **support@srcplugins.com*
 
 ## License
 
-[PolyForm Noncommercial License 1.0.0](LICENSE.md). Third-party production dependencies are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[Apache License 2.0](LICENSE.md). Third-party production dependencies are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

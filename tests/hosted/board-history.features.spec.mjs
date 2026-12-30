@@ -10,12 +10,14 @@ import {
   boardUrl,
   historyWhen,
   inlineEdit,
+  listedBoards,
   openBoardAction,
   openDeletedTab,
   openOverview,
   overviewWhen,
   redirectHistory,
   settingsUrl,
+  typeSearchFast,
   value,
   withoutApp,
 } from './support/app.mjs';
@@ -473,4 +475,38 @@ test("BH-09 a scrum board's sprints: created, renamed, re-goaled, started, compl
     await expect(page.getByText(line, { exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'Board changes (1)' }).click();
   await expect(page.getByText('Board created', { exact: true })).toBeVisible();
+});
+
+test('BH-10 a name typed fast on a slow page is searched whole, and is still there after Back', async ({
+  page,
+  boards,
+}) => {
+  test.setTimeout(300_000);
+  const filter = await boards.filter('t');
+  const short = await boards.board(filter, '10 crossing');
+  const long = await boards.board(filter, '10 crossing north');
+  const overview = await overviewWhen(page, (o) => {
+    for (const board of [short, long])
+      expect(o.boards.some((row) => row.boardId === board.id)).toBe(true);
+  });
+  // What the app loaded, matched here on the text typed: the names the table must show.
+  const matches = (text) =>
+    overview.boards.map((row) => row.name).filter((name) => name.toLowerCase().includes(text));
+  const text = 'bh 10 crossing';
+  await typeSearchFast(page, text);
+  await expect.poll(() => listedBoards(page)).toEqual(matches(text));
+  expect(matches(text)).toEqual(expect.arrayContaining([nameOf(short), nameOf(long)]));
+
+  // Back from a board's history keeps the text, and typing goes on where it stopped.
+  await value(page, 'history', () =>
+    page.getByRole('button', { name: nameOf(short), exact: true }).click(),
+  );
+  await page.getByRole('button', { name: 'Back to boards' }).click();
+  const field = page.getByRole('textbox', { name: 'Search boards', exact: true });
+  await expect(field).toHaveValue(text);
+  await expect(field).toBeFocused();
+  await typeSearchFast(page, ' north');
+  await expect.poll(() => listedBoards(page)).toEqual(matches(`${text} north`));
+  expect(matches(`${text} north`)).toContain(nameOf(long));
+  expect(matches(`${text} north`)).not.toContain(nameOf(short));
 });
