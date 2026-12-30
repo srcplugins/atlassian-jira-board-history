@@ -139,7 +139,7 @@ Production dependencies included in this app and its UI bundles.
 | @formatjs/icu-skeleton-parser | 1.8.16 | MIT |
 | @formatjs/intl | 3.1.8 | MIT |
 | @formatjs/intl-localematcher | 0.6.2 | MIT |
-| @isaacs/nonrecursive-glob-match | 1.1.0 | BlueOak-1.0.0 |
+| @isaacs/nonrecursive-glob-match | 1.1.14 | BlueOak-1.0.0 |
 | @jridgewell/gen-mapping | 0.3.13 | MIT |
 | @jridgewell/resolve-uri | 3.1.3 | MIT |
 | @jridgewell/sourcemap-codec | 1.6.0 | MIT |
@@ -170,7 +170,7 @@ Production dependencies included in this app and its UI bundles.
 | balanced-match | 4.0.4 | MIT |
 | bind-event-listener | 3.0.0 | MIT |
 | bowser-ultralight | 1.0.6 | MIT |
-| brace-expansion | 5.0.12 | MIT |
+| brace-expansion | 5.1.6 | MIT |
 | callsites | 3.1.0 | MIT |
 | convert-source-map | 1.9.0 | MIT |
 | cosmiconfig | 7.1.0 | MIT |
@@ -225,7 +225,7 @@ Production dependencies included in this app and its UI bundles.
 | memoize-one | 6.0.0 | MIT |
 | mime-db | 1.52.0 | MIT |
 | mime-types | 2.1.35 | MIT |
-| minimatch | 11.0.10 | BlueOak-1.0.0 |
+| minimatch | 11.0.31 | BlueOak-1.0.0 |
 | ms | 2.1.3 | MIT |
 | object-assign | 4.1.1 | MIT |
 | orderedmap | 2.1.1 | MIT |
