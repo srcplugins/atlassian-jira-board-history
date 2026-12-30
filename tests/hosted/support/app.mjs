@@ -108,6 +108,35 @@ async function searchOverview(page, name) {
   return field;
 }
 
+/**
+ * Types `text` into the overview's search as a person does, where the caret is, and checks that the
+ * field then holds what it held, every key after it, and the focus. Typed once, with a 40 ms key
+ * delay on a page slowed 30 times.
+ */
+export async function typeSearchFast(page, text) {
+  const field = page.getByRole('textbox', { name: 'Search boards', exact: true });
+  const before = await field.inputValue();
+  const devtools = await page.context().newCDPSession(page);
+  await devtools.send('Emulation.setCPUThrottlingRate', { rate: 30 });
+  try {
+    await field.pressSequentially(text, { delay: 40, timeout: 60_000 });
+  } finally {
+    await devtools.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    await devtools.detach();
+  }
+  // Read once the last key's round trip has settled: right after typing, a late write isn't in yet.
+  await page.waitForTimeout(500);
+  expect(await field.inputValue(), 'the search field holds every key typed').toBe(before + text);
+  await expect(field).toBeFocused();
+}
+
+/** The names the overview's Boards table shows, in order. */
+export const listedBoards = (page) =>
+  page
+    .getByRole('table', { name: 'Boards with recorded changes, most recently changed first' })
+    .locator('tbody tr td:first-child')
+    .allInnerTexts();
+
 /** The overview's Deleted boards tab, opened. */
 export async function openDeletedTab(page) {
   await page.getByRole('tab', { name: /^Deleted boards/ }).click();

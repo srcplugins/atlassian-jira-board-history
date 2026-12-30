@@ -2,6 +2,11 @@
 
 User-facing changes in each released version of Board History for Jira.
 
+## 1.0.1 (unreleased)
+
+- **Search boards** keeps every letter typed fast on a slow computer. Before, some could go missing.
+- Documentation: the README's Data section now names the record of account IDs the app keeps for its weekly privacy report (when each ID was first stored and which boards may hold it), and its lists of which boards use each filter and which are in each space.
+
 ## 1.0.0
 
 - First release: a change history of each Jira board's name, columns, status mappings, WIP limits, column constraint, filter and its query, kanban sub-filter, location and estimation, recorded from install, with who changed it when Jira reports it and when.

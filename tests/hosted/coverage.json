@@ -84,6 +84,15 @@
         "tests/client.test.mjs",
         "tests/wiring.test.mjs"
       ]
+    },
+    {
+      "id": "BH-10",
+      "behavior": "A board name typed fast on a slow page is kept whole in Search boards, the table lists exactly the boards it matches, and the text is still there after Back from a board's history",
+      "suite": "tests/hosted/board-history.features.spec.mjs",
+      "fixture": "A journaled administrator filter shared with the identity space and two journaled kanban boards on it, one's name the start of the other's",
+      "assertion": "The text, typed once with a 40 ms key delay and the page's CPU slowed 30 times, is whole in the field, which keeps the focus, and the table lists the loaded boards whose names contain it; after opening one and Back to boards the field holds the text and the focus; typing on the same way leaves the longer name's board and not the shorter's",
+      "cleanup": "journal-verified",
+      "lowerLevelTests": ["tests/app.test.mjs"]
     }
   ],
   "manualJourneys": [],
