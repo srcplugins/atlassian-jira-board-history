@@ -6,7 +6,7 @@
 
 Review changes to a board's columns, limits and filter query, and to its sprints. See who made each change when Jira reports it, and compare columns side by side.
 
-[Website](https://srcplugins.com/plugins/atlassian/board-history-for-jira/)
+[Watch the demo](https://youtu.be/byqn71PzTVI) · [Atlassian Marketplace](https://marketplace.atlassian.com/apps/1664154586/board-history-for-jira) · [Website](https://srcplugins.com/plugins/atlassian/board-history-for-jira/)
 
 ## Features
 
